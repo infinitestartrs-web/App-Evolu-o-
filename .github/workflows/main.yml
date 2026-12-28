@@ -1,15 +1,19 @@
 
-name: Gerar APK Evolucao 180
+name: Gerar APK Android
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'Projeto180Completo/**'
-      - '.github/workflows/main.yml'
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Compilar APK
     runs-on: ubuntu-latest
 
     steps:
@@ -22,21 +26,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Instalar componentes Android
+        run: |
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+
+      - name: Dar permissão ao Gradle
+        run: |
+          chmod +x ./gradlew
+
       - name: Compilar APK
-        working-directory: Projeto180Completo
-        run: gradle assembleDebug
+        run: |
+          ./gradlew assembleDebug --stacktrace
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Evolucao-180-APK
-          path: Projeto180Completo/app/build/outputs/apk/debug/*.apk
+          name: Infinite-Start-APK
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 7

@@ -3,7 +3,6 @@ package com.projeto180.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
-import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -109,7 +108,7 @@ class MainActivity : Activity() {
             progress.addView(text("DIA $day DE 180", 25, white, true))
             val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 180
-                progress = day
+                this.progress = day
                 progressTintList = android.content.res.ColorStateList.valueOf(red)
                 progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.DKGRAY)
             }

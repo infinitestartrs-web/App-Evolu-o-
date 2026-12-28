@@ -1,5 +1,5 @@
 
-name: Compilar APK
+name: Compilar APK Android
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Compilar APK Android
+    name: Gerar APK
     runs-on: ubuntu-latest
 
     steps:
@@ -36,16 +36,32 @@ jobs:
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
 
-      - name: Preparar Gradle
-        run: chmod +x ./gradlew
+      - name: Localizar e preparar Gradle
+        id: gradle
+        run: |
+          PROJECT="Projeto180Completo"
+
+          WRAPPER=$(find "$PROJECT" -type f -name gradlew | head -n 1)
+
+          if [ -z "$WRAPPER" ]; then
+            echo "ERRO: arquivo gradlew não encontrado."
+            find "$PROJECT" -maxdepth 4 -type f | head -100
+            exit 1
+          fi
+
+          DIR=$(dirname "$WRAPPER")
+          chmod +x "$WRAPPER"
+
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: Compilar APK
         run: ./gradlew assembleDebug --stacktrace
+        working-directory: ${{ steps.gradle.outputs.dir }}
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Infinite-Start-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: Projeto180Completo/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7

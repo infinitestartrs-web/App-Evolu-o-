@@ -1,0 +1,4 @@
+Correcoes aplicadas nesta revisao:
+- Java e Kotlin configurados para JVM 17 em app/build.gradle.
+- Imports de BroadcastReceiver e AlarmManager corrigidos em AlarmReceiver.kt.
+- Workflow GitHub Actions atualizado em .github/workflows/main.yml na raiz do pacote.

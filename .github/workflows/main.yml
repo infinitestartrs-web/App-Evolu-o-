@@ -1,5 +1,5 @@
 
-name: Gerar APK Android
+name: Compilar APK
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Compilar APK
+    name: Compilar APK Android
     runs-on: ubuntu-latest
 
     steps:
@@ -27,23 +27,20 @@ jobs:
           java-version: '17'
 
       - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Instalar componentes Android
         run: |
-          sdkmanager "platform-tools"
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
 
-      - name: Dar permissão ao Gradle
-        run: |
-          chmod +x ./gradlew
+      - name: Preparar Gradle
+        run: chmod +x ./gradlew
 
-      - name: Compilar APK
-        run: |
-          ./gradlew assembleDebug --stacktrace
+      - name: Compilar aplicativo
+        run: ./gradlew assembleDebug --stacktrace
 
-      - name: Disponibilizar APK
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: Infinite-Start-APK
